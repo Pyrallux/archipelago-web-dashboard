@@ -107,6 +107,8 @@ DEFAULTS: dict[str, Any] = {
         # path, so "" (default) resolves to <launcher's folder>/Players.
         "yaml_dir": "",
         "timeout_seconds": 45,  # a run spawns a full AP client; give it time
+        # How often to re-run UT for every slot (accessible counts + BK badge); 0 disables.
+        "refresh_seconds": 0,
     },
     "hints": {
         # Which tag drives the dashboard "BKed checks" panel; "" hides it.
@@ -230,6 +232,7 @@ class RoomConfig:
     ut_python_bin: str = "python"
     ut_yaml_dir: pathlib.Path = pathlib.Path(".")  # resolved in resolve_room_config()
     ut_timeout: float = 45.0
+    ut_refresh_seconds: float = 0.0  # 0 = no periodic UT refresh
 
 
 def _read_server_options_from_host_yaml(path: str) -> dict[str, str]:
@@ -445,6 +448,7 @@ def resolve_room_config(path: str | os.PathLike[str] | None = None) -> RoomConfi
         ut_python_bin=str(cfg["tracker"].get("python_bin") or "python"),
         ut_yaml_dir=ut_yaml_dir,
         ut_timeout=float(cfg["tracker"].get("timeout_seconds") or 45),
+        ut_refresh_seconds=max(0.0, float(cfg["tracker"].get("refresh_seconds") or 0)),
     )
 
 

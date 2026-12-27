@@ -38,20 +38,25 @@ class SlotState:
     hint_points: int = 0
     goal_completed: bool = False
     open_hints: int = 0   # hints whose item is in this slot's world but hasn't been checked yet
+    accessible: int | None = None  # remaining in-logic checks from the last UT run; None = never run
 
     def to_dict(self) -> dict[str, Any]:
+        remaining = max(0, self.total - len(self.checked))
         return {
             "slot": self.slot,
             "name": self.name,
             "game": self.game,
             "total": self.total,
             "checked": len(self.checked),
-            "remaining": max(0, self.total - len(self.checked)),
+            "remaining": remaining,
             "percent": (100.0 * len(self.checked) / self.total) if self.total else 0.0,
             "online": self.online,
             "hint_points": self.hint_points,
             "goal_completed": self.goal_completed,
             "open_hints": self.open_hints,
+            "accessible": self.accessible,
+            # Checks remain but none are in logic: only another slot's item can unblock them.
+            "blocked": self.accessible == 0 and remaining > 0 and not self.goal_completed,
         }
 
 
@@ -392,6 +397,14 @@ class WorldState:
         self._persist_tags()
         self._emit({"type": "hints_replaced", "snapshot": self.snapshot()})
         return True
+
+    def set_slot_accessible(self, slot_num: int, accessible: int | None) -> None:
+        """Store a Universal Tracker run's accessible-check count for one slot."""
+        slot = self.slots.get(slot_num)
+        if slot is None or slot.accessible == accessible:
+            return
+        slot.accessible = accessible
+        self._emit({"type": "room_update", "snapshot": self.snapshot()})
 
     def set_server_status(self, host: str, port: int, connected: bool) -> None:
         """Update the multiworld's reachability; emits only when it actually changes."""

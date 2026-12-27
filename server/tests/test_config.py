@@ -2,9 +2,19 @@
 
 from __future__ import annotations
 
+import pathlib
+
 import pytest
 
-from server.config import _fetch_room_status, _parse_room_url
+from server.config import _fetch_room_status, _parse_room_url, load_config
+
+
+def test_tracker_refresh_seconds_default_and_override(tmp_path: pathlib.Path) -> None:
+    assert load_config(tmp_path / "missing.toml")["tracker"]["refresh_seconds"] == 0
+
+    cfg_path = tmp_path / "config.toml"
+    cfg_path.write_text("[tracker]\nrefresh_seconds = 120\n", encoding="utf-8")
+    assert load_config(cfg_path)["tracker"]["refresh_seconds"] == 120
 
 
 @pytest.mark.parametrize(

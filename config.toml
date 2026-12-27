@@ -88,6 +88,9 @@ python_bin = "python"          # only used when launcher ends in .py
 # so leave this blank to default to <launcher's folder>/Players.
 yaml_dir = ""
 timeout_seconds = 45          # a run spawns a full AP client; give it time
+# How often (in seconds) to re-run Universal Tracker for every slot, refreshing the
+# "accessible" count and BK badge on the dashboard. 0 disables periodic refreshes.
+refresh_seconds = 300
 
 # Hint tags players can pin on hints. Toggle built-ins by removing them, or add your own.
 # `blocked_tag` designates which tag drives the dashboard "BKed checks" panel, set it to "" to hide that panel entirely.

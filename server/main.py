@@ -27,7 +27,9 @@ from .room_poller import RoomPoller
 from .session import MAX_SLOTS_PER_BAG, SessionManager
 from .state import WorldState, coalesce_events, drain_queue
 from .tracker import Tracker
-from .ut_tracker import NoYamlError, UTError, UTProcessError, UTRunner, UTTimeoutError
+from .ut_tracker import (
+    NoYamlError, TrackerSweeper, UTError, UTProcessError, UTRunner, UTTimeoutError, tracker_result,
+)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 log = logging.getLogger("ap.web")
@@ -149,13 +151,29 @@ def build_app(room: RoomConfig) -> FastAPI:
             timeout=room.ut_timeout,
         )
 
+    tracker_sweeper: TrackerSweeper | None = None
+    if ut_runner is not None and room.ut_refresh_seconds > 0:
+        tracker_sweeper = TrackerSweeper(world, ut_runner, room.ut_refresh_seconds)
+
     # lifecycle
 
     @asynccontextmanager
     async def _lifespan(_: FastAPI) -> AsyncIterator[None]:
         tracker.start()
-        yield
-        await tracker.stop()
+        sweep_task = (
+            asyncio.create_task(tracker_sweeper.run_forever(), name="ut-tracker-sweeper")
+            if tracker_sweeper is not None else None
+        )
+        try:
+            yield
+        finally:
+            if sweep_task is not None:
+                sweep_task.cancel()
+                try:
+                    await sweep_task
+                except (asyncio.CancelledError, Exception):
+                    pass
+            await tracker.stop()
 
     app = FastAPI(title="Archipelago Web", version="0.1.0", lifespan=_lifespan)
 
@@ -486,28 +504,9 @@ def build_app(room: RoomConfig) -> FastAPI:
         except UTError as e:
             raise HTTPException(500, str(e))
 
-        md = world.multidata
-        slot_num = slot_info.slot
-        slot_state = world.slots.get(slot_num)
-        checked = slot_state.checked if slot_state is not None else set()
-        total = slot_state.total if slot_state is not None else md.total_locations_for(slot_num)
-
-        locations_payload = []
-        for loc_id in md.locations.get(slot_num, {}):
-            if loc_id in checked:
-                continue
-            name = md.location_name(slot_num, loc_id)
-            locations_payload.append({"id": loc_id, "name": name, "accessible": name in accessible_names})
-        locations_payload.sort(key=lambda x: (not x["accessible"], x["name"]))
-
-        return {
-            "slot": body.slot,
-            "total": total,
-            "checked": len(checked),
-            "remaining": len(locations_payload),
-            "accessible": sum(1 for l in locations_payload if l["accessible"]),
-            "locations": locations_payload,
-        }
+        result = tracker_result(world, body.slot, accessible_names)
+        world.set_slot_accessible(slot_info.slot, result["accessible"])
+        return result
 
     @app.get("/api/me")
     async def api_me(ap_session: str | None = Cookie(default=None)) -> dict[str, Any]:

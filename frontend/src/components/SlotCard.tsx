@@ -5,6 +5,7 @@ import BadgePill from "./BadgePill";
 import GameIcon from "./GameIcon";
 import MarqueeText from "./MarqueeText";
 import { useT } from "../i18n";
+import { tagLabel, useConfig } from "../config";
 
 const TINTS = [
   "bg-card-peach",
@@ -17,7 +18,13 @@ const TINTS = [
 ];
 
 export default function SlotCard({ slot }: { slot: Slot }) {
-  const { t } = useT();
+  const { t, lang } = useT();
+  const config = useConfig();
+  const blockedTag = config.hints.blocked_tag;
+  const blockedDef = config.hints.tags.find((tg) => tg.id === blockedTag);
+  const blockedText = blockedDef
+    ? `${blockedDef.emoji ? blockedDef.emoji + " " : ""}${tagLabel(blockedDef, lang)}`
+    : blockedTag;
   const tint = TINTS[slot.slot % TINTS.length];
   return (
     <Link
@@ -34,8 +41,13 @@ export default function SlotCard({ slot }: { slot: Slot }) {
       </div>
       <div className="flex items-center gap-2">
         <span className="text-title-sm text-ink truncate">{slot.name}</span>
+        {slot.blocked && blockedTag && (
+          <span className="shrink-0" title={t("slot.blocked_title")}>
+            <BadgePill tone="orange">{blockedText}</BadgePill>
+          </span>
+        )}
         {slot.goal_completed && (
-          <span className="ml-auto"><BadgePill tone="success">{t("slot.goal")}</BadgePill></span>
+          <span className="ml-auto shrink-0"><BadgePill tone="success">{t("slot.goal")}</BadgePill></span>
         )}
       </div>
 
@@ -50,7 +62,7 @@ export default function SlotCard({ slot }: { slot: Slot }) {
 
       <div className="mt-4 flex items-center justify-between text-caption text-slate">
         <span><span className="text-stone">{t("slot.remaining")} </span>{slot.remaining}</span>
-        <span><span className="text-stone">{t("slot.hint_pts")} </span>{slot.hint_points}</span>
+        <span><span className="text-stone">{t("slot.accessible")} </span>{slot.accessible ?? "–"}</span>
         <span><span className="text-stone">{t("slot.hints")} </span>{slot.open_hints}</span>
       </div>
     </Link>

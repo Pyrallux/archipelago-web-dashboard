@@ -11,6 +11,9 @@ import logging
 import os
 import pathlib
 import re
+from typing import Any
+
+from .state import WorldState
 
 log = logging.getLogger("ap.ut_tracker")
 
@@ -210,6 +213,11 @@ class UTRunner:
                 raise UTTimeoutError(
                     f"Universal Tracker did not finish within {self.timeout:.0f}s for slot {slot_name!r}"
                 ) from None
+            except asyncio.CancelledError:
+                # Don't leave a full AP client running when the periodic sweeper is stopped.
+                proc.kill()
+                await proc.wait()
+                raise
 
             if proc.returncode != 0:
                 log.warning(
@@ -223,3 +231,68 @@ class UTRunner:
         if not locations and proc.returncode != 0:
             raise UTProcessError(f"Universal Tracker failed (exit {proc.returncode}); check server logs")
         return locations
+
+
+def tracker_result(world: WorldState, slot_name: str, accessible_names: set[str]) -> dict[str, Any]:
+    """Combine a UT location list with the slot's live checked set, for the
+    Tracker tab and the periodic sweep alike."""
+    md = world.multidata
+    slot_info = md.slot_by_name(slot_name)
+    if slot_info is None:
+        raise KeyError(f"unknown slot {slot_name!r}")
+    slot_num = slot_info.slot
+    slot_state = world.slots.get(slot_num)
+    checked = slot_state.checked if slot_state is not None else set()
+    total = slot_state.total if slot_state is not None else md.total_locations_for(slot_num)
+
+    locations_payload = []
+    for loc_id in md.locations.get(slot_num, {}):
+        if loc_id in checked:
+            continue
+        name = md.location_name(slot_num, loc_id)
+        locations_payload.append({"id": loc_id, "name": name, "accessible": name in accessible_names})
+    locations_payload.sort(key=lambda x: (not x["accessible"], x["name"]))
+
+    return {
+        "slot": slot_name,
+        "total": total,
+        "checked": len(checked),
+        "remaining": len(locations_payload),
+        "accessible": sum(1 for l in locations_payload if l["accessible"]),
+        "locations": locations_payload,
+    }
+
+
+class TrackerSweeper:
+    """Periodically runs Universal Tracker for every eligible slot so the
+    dashboard's accessible counts and BK badge stay fresh without user action."""
+
+    def __init__(self, world: WorldState, runner: UTRunner, interval: float) -> None:
+        self.world = world
+        self.runner = runner
+        self.interval = interval
+
+    async def sweep_once(self) -> None:
+        for slot in list(self.world.slots.values()):
+            if slot.goal_completed or len(slot.checked) >= slot.total:
+                continue
+            if not self.runner.has_yaml(slot.name):
+                continue
+            try:
+                accessible_names = set(await self.runner.run(slot.name))
+            except UTError as e:
+                # Keep the last known count rather than turning a failed run into a false BK.
+                log.warning("periodic UT refresh failed for slot %r: %s", slot.name, e)
+                continue
+            result = tracker_result(self.world, slot.name, accessible_names)
+            self.world.set_slot_accessible(slot.slot, result["accessible"])
+
+    async def run_forever(self) -> None:
+        while True:
+            try:
+                await self.sweep_once()
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                log.exception("periodic UT refresh crashed; retrying in %.0fs", self.interval)
+            await asyncio.sleep(self.interval)

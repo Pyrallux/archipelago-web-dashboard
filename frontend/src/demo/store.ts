@@ -27,16 +27,16 @@ import {
 // (see demoTrackerApi below).
 const config: SiteConfig = { ...DEFAULT_CONFIG, tracker: { enabled: true } };
 
-type Base = { slot: number; name: string; game: string; total: number; checked: number; hint_points: number };
+type Base = { slot: number; name: string; game: string; total: number; checked: number; hint_points: number; accessible: number };
 
 // Slots + hints below are lifted from a real multiworld spoiler so item↔game
 // pairings are genuine.
 const BASE: Base[] = [
-  { slot: 1, name: "BOUZINFURTIF", game: "Portal 2", total: 63, checked: 41, hint_points: 35 },
-  { slot: 2, name: "nagumo", game: "Minecraft", total: 92, checked: 58, hint_points: 22 },
-  { slot: 3, name: "JDLoGin", game: "Cuphead", total: 80, checked: 80, hint_points: 12 },
-  { slot: 4, name: "TéLEAchat", game: "Don't Starve Together", total: 110, checked: 33, hint_points: 27 },
-  { slot: 5, name: "Dopamine", game: "Satisfactory", total: 120, checked: 72, hint_points: 30 },
+  { slot: 1, name: "BOUZINFURTIF", game: "Portal 2", total: 63, checked: 41, hint_points: 35, accessible: 5 },
+  { slot: 2, name: "nagumo", game: "Minecraft", total: 92, checked: 58, hint_points: 22, accessible: 0 },
+  { slot: 3, name: "JDLoGin", game: "Cuphead", total: 80, checked: 80, hint_points: 12, accessible: 0 },
+  { slot: 4, name: "TéLEAchat", game: "Don't Starve Together", total: 110, checked: 33, hint_points: 27, accessible: 4 },
+  { slot: 5, name: "Dopamine", game: "Satisfactory", total: 120, checked: 72, hint_points: 30, accessible: 2 },
 ];
 
 const HINT_COST = 10;
@@ -92,18 +92,22 @@ function openHintsFor(slot: number): number {
 }
 
 function slotObj(b: Base): Slot {
+  const remaining = Math.max(0, b.total - b.checked);
+  const goal_completed = remaining === 0;
   return {
     slot: b.slot,
     name: b.name,
     game: b.game,
     total: b.total,
     checked: b.checked,
-    remaining: Math.max(0, b.total - b.checked),
+    remaining,
     percent: b.total ? (100 * b.checked) / b.total : 0,
     online: currentSlots.includes(b.name),
     hint_points: b.hint_points,
-    goal_completed: b.checked >= b.total,
+    goal_completed,
     open_hints: openHintsFor(b.slot),
+    accessible: b.accessible,
+    blocked: b.accessible === 0 && remaining > 0 && !goal_completed,
   };
 }
 

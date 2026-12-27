@@ -13,6 +13,8 @@ export type Slot = {
   hint_points: number;
   goal_completed: boolean;
   open_hints: number;
+  accessible: number | null; // remaining in-logic checks as of the last UT run; null = not run yet
+  blocked: boolean; // no remaining check is accessible, so only another slot can unblock them
 };
 
 // Tag ids are host-configurable (see config.toml / /api/config), so this is an

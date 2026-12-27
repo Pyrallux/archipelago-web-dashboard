@@ -58,8 +58,9 @@ All this found in ``config.toml``:
 ### Tracker (Universal Tracker integration)
 - Adds a "Tracker" tab showing, per slot, how many remaining locations are currently reachable in logic.
 - Runs [Universal Tracker](https://github.com/FarisTheAncient/Archipelago/releases?q=Tracker) on demand, only when a logged-in player hits "Run tracker" for their own slot.
+- Set `[tracker].refresh_seconds` in `config.toml` (e.g. `300`, `0` disables it) to also re-run Universal Tracker for every eligible slot in the background. This keeps the "accessible" count on each Player progression card fresh and shows the configured BK tag next to a slot's name once none of its remaining checks are accessible anymore (so only another player's item can unblock it).
 - Needs an Archipelago install on this machine with the Universal Tracker apworld and each relevant game's apworld installed.
-- Each player uploads their own generation YAML from the tab, once logged in. Uploads land in that Archipelago install's own `Players/` folder (where Universal Tracker actually reads YAMLs from, not an arbitrary path), so a slot whose YAML is already sitting there needs no upload.
+- Each player uploads their own generation YAML from the tab, once logged in. Uploads land in that Archipelago install's own `Players/` folder (where Universal Tracker actually reads YAMLs from, not an arbitrary path), so a slot whose YAML is already sitting there needs no upload. Periodic refreshes skip slots without a YAML.
 - Turn it on with `[tracker].enabled = true` and `[tracker].launcher` in `config.toml`. **Self-hosted only**.
 
 ## SETUP (step by step)
