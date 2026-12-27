@@ -11,6 +11,7 @@ import logging
 import os
 import pathlib
 import re
+import sys
 from typing import Any
 
 from .state import WorldState
@@ -35,7 +36,7 @@ _NOISE_RES = [re.compile(p, re.IGNORECASE) for p in (
     r"\(Team #\d+\)",                          # join/part notices
     r"adding \d+ filler items",
     r"Warning:",
-    r"^(Kivy|KivyMD|Python|Audio|Factory|Image|Text|Window|GL|Clipboard|Loader|Base):",
+    r"^(Kivy|KivyMD|Python|Audio|Factory|Image|Text|Window|App|GL|Clipboard|Loader|Base):",
     r"^Could not identify Component",
     r"^Connection refused by the server",
     r"^Traceback \(most recent call last\)",
@@ -176,6 +177,17 @@ class UTRunner:
 
         argv = self._argv(slot_name)
         log.info("running UT for slot %r: %s", slot_name, " ".join(argv).replace(self.password, "***") if self.password else " ".join(argv))
+        # Piped stdout isn't a tty, so Python block-buffers it instead of flushing per line;
+        # without this, output sits unseen the child's buffer until it exits,
+        # defeating the timeout diagnostics.
+        env = {**os.environ, "PYTHONUNBUFFERED": "1"}
+        if sys.platform.startswith("linux"):
+            # The launcher is Kivy-based and tries to open a real window even with --nogui;
+            # on a headless Linux server with no display it hangs forever with zero output
+            # instead of erroring. Force a no-op backend there. Windows' Kivy build has no
+            # mock window provider, so forcing these makes it abort before UT can run.
+            env["SDL_VIDEODRIVER"] = "dummy"
+            env["KIVY_WINDOW"] = "mock"
         async with self._lock:
             try:
                 proc = await asyncio.create_subprocess_exec(
@@ -184,19 +196,7 @@ class UTRunner:
                     stdin=asyncio.subprocess.DEVNULL,  # never let UT block waiting on input
                     stdout=asyncio.subprocess.PIPE,
                     stderr=asyncio.subprocess.PIPE,
-                    env={
-                        **os.environ,
-                        # Piped stdout isn't a tty, so Python block-buffers it instead of flushing per line;
-                        # without this, output sits unseen the child's buffer until it exits,
-                        # defeating the timeout diagnostics.
-                        "PYTHONUNBUFFERED": "1",
-                        # This launcher is Kivy-based and tries to open a real window
-                        # even with --nogui; on a headless server with no display it
-                        # hangs forever with zero output instead of erroring. Force
-                        # a software/no-op backend so it runs without one.
-                        "SDL_VIDEODRIVER": "dummy",
-                        "KIVY_WINDOW": "mock",
-                    },
+                    env=env,
                 )
             except OSError as e:
                 raise UTProcessError(f"could not start Universal Tracker: {e}") from e
@@ -219,16 +219,20 @@ class UTRunner:
                 await proc.wait()
                 raise
 
-            if proc.returncode != 0:
-                log.warning(
-                    "UT exited %s for slot %r: %s",
-                    proc.returncode, slot_name, stderr.decode(errors="replace")[-2000:],
-                )
-
         text = stdout.decode(errors="replace")
         locations = parse_ut_output(text)
-        log.info("UT for slot %r returned %d locations; raw stdout=%r", slot_name, len(locations), text[-3000:])
-        if not locations and proc.returncode != 0:
+        log.info(
+            "UT for slot %r returned %d locations (exit %s); raw stdout=%r",
+            slot_name, len(locations), proc.returncode, text[-3000:],
+        )
+        if proc.returncode != 0:
+            # Any non-zero exit means the launcher failed (missing UT apworld, no window
+            # provider, generation error, ...). Never trust leftover stdout as a list:
+            # a single bogus "location" would otherwise read as 0 accessible checks -> BK.
+            log.warning(
+                "UT exited %s for slot %r: %s",
+                proc.returncode, slot_name, stderr.decode(errors="replace")[-2000:],
+            )
             raise UTProcessError(f"Universal Tracker failed (exit {proc.returncode}); check server logs")
         return locations
 

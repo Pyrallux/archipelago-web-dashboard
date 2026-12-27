@@ -2,9 +2,15 @@
 
 from __future__ import annotations
 
+import asyncio
 import pathlib
+import sys
 
-from server.ut_tracker import find_duplicate_player_name, parse_ut_output
+import pytest
+
+from server.ut_tracker import (
+    UTProcessError, UTRunner, find_duplicate_player_name, parse_ut_output,
+)
 
 # Captured verbatim from a real ArchipelagoLauncherDebug.exe "Universal
 # Tracker" -- --nogui --list run (AP 0.6.7, 2026-09-21) against a room with
@@ -102,6 +108,41 @@ def test_parse_ut_output_is_case_insensitive_for_filler_line():
         "Real Location\n"
     )
     assert parse_ut_output(stdout) == ["Real Location"]
+
+
+def test_parse_ut_output_drops_launcher_kivy_abort() -> None:
+    # Captured from a Windows run where the UT apworld wasn't loaded by the launcher:
+    # the launcher opened its GUI instead, Kivy aborted, and "App: ..." must not be
+    # mistaken for an accessible location.
+    stdout = (
+        "Archipelago (0.6.8) logging initialized on Windows-11-10.0.26300-SP0 process 30716 running Python 3.13.15 (frozen)\n"
+        "Invalid or missing manifest file for C:\\ProgramData\\Archipelago\\custom_worlds\\mkwii.apworld. This apworld will stop working with Archipelago 0.7.0.\n"
+        "Could not identify Component responsible for Universal Tracker\n"
+        "Kivy: v2.3.1\n"
+        "Window: Unable to find any valuable Window provider.\n"
+        "\n"
+        "App: Unable to get a Window, abort.\n"
+    )
+    assert parse_ut_output(stdout) == []
+
+
+def test_runner_raises_on_nonzero_exit_even_with_parsed_output(tmp_path: pathlib.Path) -> None:
+    launcher = tmp_path / "launcher.py"
+    launcher.write_text("print('Chest')\nraise SystemExit(1)\n", encoding="utf-8")
+    yaml_dir = tmp_path / "Players"
+    yaml_dir.mkdir()
+    (yaml_dir / "Alice.yaml").write_text("name: Alice\ngame: GameA\n", encoding="utf-8")
+    runner = UTRunner(
+        launcher=launcher,
+        python_bin=sys.executable,
+        yaml_dir=yaml_dir,
+        host="127.0.0.1",
+        port=1,
+        password="",
+        timeout=5,
+    )
+    with pytest.raises(UTProcessError, match="exit 1"):
+        asyncio.run(runner.run("Alice"))
 
 
 def test_find_duplicate_player_name_detects_collision(tmp_path: pathlib.Path):

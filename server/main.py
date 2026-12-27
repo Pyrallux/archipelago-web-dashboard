@@ -526,7 +526,13 @@ def build_app(room: RoomConfig) -> FastAPI:
     if room.hall_of_fame_dir.is_dir():
         app.mount("/hall-of-fame", StaticFiles(directory=room.hall_of_fame_dir), name="hall_of_fame")
 
-    if room.static_dir.is_dir():
+    if not room.static_dir.is_dir():
+        log.warning(
+            "frontend build not found at %s; serving API only - run "
+            "'npm install && npm run build' in frontend/ to build it",
+            room.static_dir,
+        )
+    else:
         app.mount("/assets", StaticFiles(directory=room.static_dir / "assets"), name="assets")
 
         # Built once, not per-request: identical for every visitor of this room.
