@@ -3,6 +3,7 @@ import { Deaths, Me, Snapshot, api, liveSocket, onMeChanged } from "../api";
 import Hero from "../components/Hero";
 import SlotCard from "../components/SlotCard";
 import Constellation from "../components/Constellation";
+import RecentActivity from "../components/RecentActivity";
 import LoadingScreen, { markConnected } from "../components/LoadingScreen";
 import { useT } from "../i18n";
 import { useConfig, tagLabel } from "../config";
@@ -133,7 +134,7 @@ export default function Dashboard() {
         </section>
       )}
 
-      <section className="mx-auto max-w-[1200px] px-4 sm:px-6 py-12 sm:py-section">
+      <section className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-12 sm:pt-section">
         <div className="mb-6 sm:mb-8 flex flex-wrap items-end justify-between gap-3">
           <div>
             <div className="text-caption-up uppercase text-primary">{t("dash.kicker")}</div>
@@ -145,6 +146,8 @@ export default function Dashboard() {
           {snap.slots.map((s) => <SlotCard key={s.slot} slot={s} />)}
         </div>
       </section>
+
+      {config.features.live_feed && <RecentActivity />}
 
       {config.features.death_leaderboard && deaths?.available && deaths.rows.length > 0 && (
         <section className="mx-auto max-w-[1200px] px-4 sm:px-6 pb-12 sm:pb-section">
