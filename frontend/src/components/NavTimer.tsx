@@ -45,6 +45,15 @@ export default function NavTimer() {
   }
 
   const display = formatElapsed(elapsedMs);
+  // Grey when reset/idle, blue while paused, red once a running timer passes 8h, green otherwise.
+  const colorClass =
+    !running && elapsedMs === 0
+      ? "text-[#a3a3a3]"
+      : !running
+        ? "text-[#66bdf5]"
+        : elapsedMs >= 8 * 60 * 60 * 1000
+          ? "text-[#e0655a]"
+          : "text-[#3ddc6a]";
   return (
     <button
       type="button"
@@ -52,7 +61,7 @@ export default function NavTimer() {
       onDoubleClick={reset}
       title={t("nav.timer.hint")}
       aria-label={`${display} — ${t("nav.timer.hint")}`}
-      className="inline-flex h-8 shrink-0 select-none items-center rounded-md bg-[#0f0f0f] px-2 font-mono text-xs font-bold leading-none tracking-tight text-[#3ddc6a] tabular-nums shadow-sm transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:px-2.5 sm:text-sm"
+      className={`inline-flex h-8 shrink-0 select-none items-center rounded-md bg-[#0f0f0f] px-2 font-mono text-xs font-bold leading-none tracking-tight ${colorClass} tabular-nums shadow-sm transition-[color,filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:px-2.5 sm:text-sm`}
     >
       {display}
     </button>
