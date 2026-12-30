@@ -4,6 +4,7 @@ import { api, AvailableSlot, Me, Snapshot, liveSocket, notifyMeChanged } from ".
 import { useT } from "../i18n";
 import { useConfig, getBasePath } from "../config";
 import ThemeToggle from "./ThemeToggle";
+import NavTimer from "./NavTimer";
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `text-body-sm transition-colors ${isActive ? "text-ink" : "text-steel hover:text-ink"}`;
@@ -91,9 +92,10 @@ export default function TopNav() {
   return (
     <header className="sticky top-0 z-30 border-b hair bg-canvas/95 backdrop-blur transition-colors duration-300">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center px-4 sm:px-6">
-        <Link to="/" className="flex items-center gap-2" onClick={() => setOpen(false)}>
+        <NavTimer />
+        <Link to="/" aria-label="Archipelago" className="ml-2 flex items-center gap-2 sm:ml-3" onClick={() => setOpen(false)}>
           <img src={`${getBasePath()}/logo.svg`} alt="" aria-hidden className="h-7 w-7" />
-          <span className="font-semibold tracking-tight text-ink">Archipelago</span>
+          <span className="hidden font-semibold tracking-tight text-ink sm:inline">Archipelago</span>
         </Link>
         <nav className="ml-10 hidden items-center gap-7 md:flex">
           <NavLink to="/" end className={linkClass}>{t("nav.dashboard")}</NavLink>

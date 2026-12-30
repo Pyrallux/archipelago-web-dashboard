@@ -7,6 +7,7 @@ type Dict = Record<string, string>;
 const en: Dict = {
   // Top nav
   "nav.dashboard": "Dashboard",
+  "nav.timer.hint": "Click to start/pause · double-click to reset",
   "nav.hints": "Hint manager",
   "nav.live": "Live feed",
   "nav.tracker": "Tracker",
@@ -234,6 +235,7 @@ const en: Dict = {
 
 const fr: Dict = {
   "nav.dashboard": "Tableau de bord",
+  "nav.timer.hint": "Cliquer pour démarrer/mettre en pause · double-clic pour réinitialiser",
   "nav.hints": "Gestion d'indices",
   "nav.live": "Fil en direct",
   "nav.tracker": "Tracker",
