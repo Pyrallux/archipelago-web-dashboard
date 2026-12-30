@@ -132,6 +132,15 @@ body {
 .hair-soft   { border-color: rgb(var(--c-hairline-soft)); }
 .hair-strong { border-color: rgb(var(--c-hairline-strong)); }
 
+/* Top-bar stopwatch: on desktop it stretches left across the centered
+   header's gutter so it fills the space up to the left edge. */
+@media (min-width: 1024px) {
+  .nav-timer {
+    width: calc(156px + max(0px, (100vw - 1200px) / 2));
+    margin-left: min(0px, calc((1200px - 100vw) / 2));
+  }
+}
+
 /* ── Moon/Sun theme toggle (adapted from RefractedColor's CodePen) ────────── */
 .ms-toggle {
   --toggleHeight: 16em;
