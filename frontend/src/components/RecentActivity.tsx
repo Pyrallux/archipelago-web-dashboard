@@ -17,10 +17,7 @@ export default function RecentActivity() {
   return (
     <section className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-10 sm:pt-section-sm pb-10 sm:pb-section-sm">
       <div className="mb-6 sm:mb-8 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <div className="text-caption-up uppercase text-primary">{t("dash.recent.kicker")}</div>
-          <h2 className="mt-2 text-display-sm sm:text-display-md text-ink">{t("dash.recent.title")}</h2>
-        </div>
+        <h2 className="text-display-sm sm:text-display-md text-ink">{t("dash.recent.title")}</h2>
         <Link to="/live" className="text-body-sm text-steel hover:text-ink">
           {t("dash.recent.view_all")} →
         </Link>

@@ -95,8 +95,7 @@ export default function Dashboard() {
       {bked.length > 0 && (
         <section className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-10 sm:pt-section-sm">
           <div className="mb-6">
-            <div className="text-caption-up uppercase text-brand-orange">{t("dash.bked.kicker")}</div>
-            <h2 className="mt-2 text-display-sm sm:text-display-md text-ink">{t("dash.bked.title")}</h2>
+            <h2 className="text-display-sm sm:text-display-md text-ink">{t("dash.bked.title")}</h2>
             <p className="mt-2 max-w-xl text-body-sm text-slate">{t("dash.bked.intro")}</p>
           </div>
           <ul className="rounded-lg border border-brand-orange/30 bg-card-peach/40 dark:bg-brand-orange/10 divide-y hair-soft transition-colors duration-300">
@@ -123,8 +122,7 @@ export default function Dashboard() {
       {config.features.constellation && (
         <section className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-10 sm:pt-section-sm">
           <div className="mb-8 sm:mb-10 text-center">
-            <div className="text-caption-up uppercase text-primary">{t("constellation.kicker")}</div>
-            <h2 className="mt-2 text-display-sm sm:text-display-md text-ink">{t("constellation.title", { n: snap.slots.length })}</h2>
+            <h2 className="text-display-sm sm:text-display-md text-ink">{t("constellation.title", { n: snap.slots.length })}</h2>
             <p className="mx-auto mt-3 max-w-xl text-body-md text-slate">
               {t("constellation.intro")}
             </p>
@@ -140,13 +138,10 @@ export default function Dashboard() {
 
       <section className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-10 sm:pt-section-sm">
         <div className="mb-6 sm:mb-8 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <div className="text-caption-up uppercase text-primary">{t("dash.kicker")}</div>
-            <h2 className="mt-2 text-display-sm sm:text-display-md text-ink">{t("dash.title")}</h2>
-          </div>
+          <h2 className="text-display-sm sm:text-display-md text-ink">{t("dash.title")}</h2>
           <div className="text-body-sm text-steel">{t("dash.active_n", { n: snap.slots.length })}</div>
         </div>
-        <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ${compactSlots ? "gap-x-6 gap-y-4" : "gap-6"}`}>
+        <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ${compactSlots ? "gap-x-6 gap-y-2" : "gap-6"}`}>
           {snap.slots.map((s) => <SlotCard key={s.slot} slot={s} compact={compactSlots} />)}
         </div>
       </section>
@@ -156,10 +151,7 @@ export default function Dashboard() {
       {config.features.death_leaderboard && deaths?.available && deaths.rows.length > 0 && (
         <section className="mx-auto max-w-[1200px] px-4 sm:px-6 pb-10 sm:pb-section-sm">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <div className="text-caption-up uppercase text-brand-orange">{t("deaths.kicker")}</div>
-              <h2 className="mt-2 text-display-sm sm:text-display-md text-ink">{t("deaths.title")}</h2>
-            </div>
+            <h2 className="text-display-sm sm:text-display-md text-ink">{t("deaths.title")}</h2>
             <div className="text-body-sm text-steel">
               {t("deaths.contenders", { n: deaths.rows.length, plural: deaths.rows.length === 1 ? "" : "s" })}
             </div>
