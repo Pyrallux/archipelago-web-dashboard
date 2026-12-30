@@ -70,6 +70,10 @@ export default function Dashboard() {
     return <LoadingScreen />;
   }
 
+  // More than one row of cards: trim each card and the row gap so the section
+  // doesn't push the rest of the dashboard too far down.
+  const compactSlots = snap.slots.length > 4;
+
   return (
     <>
       {live === "reconnecting" && (
@@ -89,7 +93,7 @@ export default function Dashboard() {
       />
 
       {bked.length > 0 && (
-        <section className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-12 sm:pt-section">
+        <section className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-10 sm:pt-section-sm">
           <div className="mb-6">
             <div className="text-caption-up uppercase text-brand-orange">{t("dash.bked.kicker")}</div>
             <h2 className="mt-2 text-display-sm sm:text-display-md text-ink">{t("dash.bked.title")}</h2>
@@ -117,7 +121,7 @@ export default function Dashboard() {
       )}
 
       {config.features.constellation && (
-        <section className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-12 sm:pt-section">
+        <section className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-10 sm:pt-section-sm">
           <div className="mb-8 sm:mb-10 text-center">
             <div className="text-caption-up uppercase text-primary">{t("constellation.kicker")}</div>
             <h2 className="mt-2 text-display-sm sm:text-display-md text-ink">{t("constellation.title", { n: snap.slots.length })}</h2>
@@ -134,7 +138,7 @@ export default function Dashboard() {
         </section>
       )}
 
-      <section className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-12 sm:pt-section">
+      <section className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-10 sm:pt-section-sm">
         <div className="mb-6 sm:mb-8 flex flex-wrap items-end justify-between gap-3">
           <div>
             <div className="text-caption-up uppercase text-primary">{t("dash.kicker")}</div>
@@ -142,15 +146,15 @@ export default function Dashboard() {
           </div>
           <div className="text-body-sm text-steel">{t("dash.active_n", { n: snap.slots.length })}</div>
         </div>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {snap.slots.map((s) => <SlotCard key={s.slot} slot={s} />)}
+        <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ${compactSlots ? "gap-x-6 gap-y-4" : "gap-6"}`}>
+          {snap.slots.map((s) => <SlotCard key={s.slot} slot={s} compact={compactSlots} />)}
         </div>
       </section>
 
       {config.features.live_feed && <RecentActivity />}
 
       {config.features.death_leaderboard && deaths?.available && deaths.rows.length > 0 && (
-        <section className="mx-auto max-w-[1200px] px-4 sm:px-6 pb-12 sm:pb-section">
+        <section className="mx-auto max-w-[1200px] px-4 sm:px-6 pb-10 sm:pb-section-sm">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
             <div>
               <div className="text-caption-up uppercase text-brand-orange">{t("deaths.kicker")}</div>

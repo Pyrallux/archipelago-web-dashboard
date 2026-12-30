@@ -17,7 +17,7 @@ const TINTS = [
   "bg-card-cream",
 ];
 
-export default function SlotCard({ slot }: { slot: Slot }) {
+export default function SlotCard({ slot, compact = false }: { slot: Slot; compact?: boolean }) {
   const { t, lang } = useT();
   const config = useConfig();
   const blockedTag = config.hints.blocked_tag;
@@ -29,9 +29,9 @@ export default function SlotCard({ slot }: { slot: Slot }) {
   return (
     <Link
       to={`/slot/${encodeURIComponent(slot.name)}`}
-      className="group block rounded-lg border hair bg-canvas p-6 transition-colors duration-300 hover:shadow-card"
+      className={`group block rounded-lg border hair bg-canvas ${compact ? "p-5" : "p-6"} transition-colors duration-300 hover:shadow-card`}
     >
-      <div className={`mb-4 inline-flex max-w-full items-center gap-2 rounded-md ${tint} px-2.5 py-1`}>
+      <div className={`${compact ? "mb-3" : "mb-4"} inline-flex max-w-full items-center gap-2 rounded-md ${tint} px-2.5 py-1`}>
         <span
           className={`h-1.5 w-1.5 shrink-0 rounded-pill ${slot.online ? "bg-semantic-success" : "bg-stone"}`}
           aria-label={slot.online ? t("slot.online") : t("slot.offline")}
@@ -51,8 +51,8 @@ export default function SlotCard({ slot }: { slot: Slot }) {
         )}
       </div>
 
-      <div className="mt-5 flex items-baseline gap-2">
-        <span className="text-display-md text-ink tabular-nums">{slot.percent.toFixed(0)}</span>
+      <div className={`${compact ? "mt-3" : "mt-5"} flex items-baseline gap-2`}>
+        <span className={`${compact ? "text-display-sm" : "text-display-md"} text-ink tabular-nums`}>{slot.percent.toFixed(0)}</span>
         <span className="text-body-sm text-stone">%</span>
         <span className="ml-auto text-body-sm text-slate tabular-nums">
           {slot.checked}<span className="text-stone"> / {slot.total}</span>
@@ -60,7 +60,7 @@ export default function SlotCard({ slot }: { slot: Slot }) {
       </div>
       <div className="mt-2"><ProgressBar value={slot.checked} total={slot.total} /></div>
 
-      <div className="mt-4 flex items-center justify-between text-caption text-slate">
+      <div className={`${compact ? "mt-3" : "mt-4"} flex items-center justify-between text-caption text-slate`}>
         <span><span className="text-stone">{t("slot.remaining")} </span>{slot.remaining}</span>
         <span><span className="text-stone">{t("slot.accessible")} </span>{slot.accessible ?? "–"}</span>
         <span><span className="text-stone">{t("slot.hints")} </span>{slot.open_hints}</span>

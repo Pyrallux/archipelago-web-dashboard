@@ -15,7 +15,7 @@ export default function RecentActivity() {
   useEffect(() => subscribeFeed(setItems), []);
 
   return (
-    <section className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-12 sm:pt-section pb-12 sm:pb-section">
+    <section className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-10 sm:pt-section-sm pb-10 sm:pb-section-sm">
       <div className="mb-6 sm:mb-8 flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="text-caption-up uppercase text-primary">{t("dash.recent.kicker")}</div>
