@@ -136,7 +136,9 @@ export default function Dashboard() {
         </section>
       )}
 
-      <section className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-10 sm:pt-section-sm">
+      {config.features.live_feed && <RecentActivity />}
+
+      <section className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-10 sm:pt-section-sm pb-10 sm:pb-section-sm">
         <div className="mb-6 sm:mb-8 flex flex-wrap items-end justify-between gap-3">
           <h2 className="text-display-sm sm:text-display-md text-ink">{t("dash.title")}</h2>
           <div className="text-body-sm text-steel">{t("dash.active_n", { n: snap.slots.length })}</div>
@@ -145,8 +147,6 @@ export default function Dashboard() {
           {snap.slots.map((s) => <SlotCard key={s.slot} slot={s} compact={compactSlots} />)}
         </div>
       </section>
-
-      {config.features.live_feed && <RecentActivity />}
 
       {config.features.death_leaderboard && deaths?.available && deaths.rows.length > 0 && (
         <section className="mx-auto max-w-[1200px] px-4 sm:px-6 pb-10 sm:pb-section-sm">
